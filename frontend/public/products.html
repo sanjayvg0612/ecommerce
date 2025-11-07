@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛍️ CloudShop | Products</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <h1>🛍️ CloudShop</h1>
+    <div id="welcome"></div>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </header>
+
+  <main class="shop-container">
+    <section class="products">
+      <h2>📦 Products</h2>
+      <div id="products" class="product-grid"></div>
+    </section>
+
+    <section class="cart">
+      <h2>🛒 Cart</h2>
+      <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+      <div id="cart"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = "http://65.0.129.19:8081/api";
+    const token = localStorage.getItem("token");
+
+    function parseJwt(t) {
+      try { return JSON.parse(atob(t.split(".")[1])); } catch { return {}; }
+    }
+
+    if (!token) window.location.href = "index.html";
+    const user = parseJwt(token);
+    document.getElementById("welcome").textContent = `Welcome, ${user.username}!`;
+
+    async function loadProducts() {
+      const res = await fetch(`${API}/products`);
+      const products = await res.json();
+      const container = document.getElementById("products");
+      container.innerHTML = "";
+      products.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product-card";
+        div.innerHTML = `
+          <img src="${p.image_url}" alt="${p.name}" />
+          <h3>${p.name}</h3>
+          <p>💰 $${p.price}</p>
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function loadCart() {
+      const res = await fetch(`${API}/cart`);
+      const cart = await res.json();
+      const container = document.getElementById("cart");
+      container.innerHTML = cart.length ? "" : "<p>Your cart is empty.</p>";
+      cart.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <img src="${item.image_url}" alt="${item.name}" />
+          <div>
+            <h4>${item.name}</h4>
+            <p>💰 $${item.price}</p>
+            <button onclick="removeItem(${item.id})">Remove</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function addToCart(id) {
+      await fetch(`${API}/cart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      loadCart();
+    }
+
+    async function removeItem(id) {
+      await fetch(`${API}/cart/${id}`, { method: "DELETE" });
+      loadCart();
+    }
+
+    async function clearCart() {
+      await fetch(`${API}/cart`, { method: "DELETE" });
+      loadCart();
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "index.html";
+    }
+
+    loadProducts();
+    loadCart();
+  </script>
+</body>
+</html>
+

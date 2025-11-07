@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛍️ CloudShop | Login</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body>
+  <div class="auth-container">
+    <div class="brand">
+      <h1>🛍️ CloudShop</h1>
+      <p>Your one-stop shop for everything!</p>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-section" class="form-section active">
+      <h2>🔐 Login</h2>
+      <input type="text" id="login-username" placeholder="Username" required />
+      <input type="password" id="login-password" placeholder="Password" required />
+      <button onclick="loginUser()">Login</button>
+      <p>Don't have an account? <a href="#" onclick="toggleForm('register')">Register here</a></p>
+      <p id="login-message" class="message"></p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-section" class="form-section">
+      <h2>🧾 Register</h2>
+      <input type="text" id="reg-username" placeholder="Choose Username" required />
+      <input type="password" id="reg-password" placeholder="Choose Password" required />
+      <button onclick="registerUser()">Register</button>
+      <p>Already have an account? <a href="#" onclick="toggleForm('login')">Login here</a></p>
+      <p id="register-message" class="message"></p>
+    </div>
+  </div>
+
+  <script>
+    const USER_API = "http://65.0.129.19:8082/api/users";
+
+    // Toggle forms
+    function toggleForm(form) {
+      document.getElementById("login-section").classList.toggle("active", form === "login");
+      document.getElementById("register-section").classList.toggle("active", form === "register");
+    }
+
+    async function registerUser() {
+      const username = document.getElementById("reg-username").value.trim();
+      const password = document.getElementById("reg-password").value.trim();
+      const msg = document.getElementById("register-message");
+      msg.textContent = "";
+
+      const res = await fetch(`${USER_API}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+      msg.textContent = data.message;
+      msg.style.color = res.ok ? "green" : "red";
+
+      if (res.ok) {
+        setTimeout(() => toggleForm('login'), 1500);
+      }
+    }
+
+    async function loginUser() {
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value.trim();
+      const msg = document.getElementById("login-message");
+      msg.textContent = "";
+
+      const res = await fetch(`${USER_API}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+      msg.textContent = data.message;
+      msg.style.color = res.ok ? "green" : "red";
+
+      if (res.ok) {
+        localStorage.setItem("token", data.token);
+        setTimeout(() => window.location.href = "products.html", 1200);
+      }
+    }
+  </script>
+</body>
+</html>
+
