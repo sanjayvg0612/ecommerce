@@ -1,253 +1,206 @@
-/* 🌤️ Global Layout */
+/* 🌐 CloudShop – Modern Responsive Styles */
+
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1e40af;
+  --danger: #dc2626;
+  --danger-dark: #b91c1c;
+  --bg-light: #f9fafb;
+  --text-dark: #111827;
+  --border: #e5e7eb;
+}
+
+* {
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
 body {
-  font-family: 'Segoe UI', Tahoma, sans-serif;
-  background: linear-gradient(135deg, #f3f4f6, #e0f2fe);
-  color: #1e293b;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-light);
   margin: 0;
   padding: 0;
+  color: var(--text-dark);
 }
 
-/* 🔹 AUTH SECTION (Login & Register) */
-.auth-container {
-  background: white;
-  width: 360px;
-  border-radius: 15px;
-  padding: 30px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+h1, h2, h3, h4 {
+  margin: 0 0 10px;
+}
+
+h1 {
+  color: var(--primary);
   text-align: center;
-  margin: 80px auto;
+  padding: 25px 0;
+  font-size: 2rem;
 }
 
-.brand h1 {
-  color: #2563eb;
-  margin-bottom: 10px;
-}
-
-.brand p {
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 25px;
-}
-
-.form-section {
-  display: none;
-  transition: all 0.3s ease;
-}
-
-.form-section.active {
-  display: block;
-}
-
-input {
-  width: 90%;
-  padding: 10px;
-  margin: 8px 0;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
+p {
+  margin: 5px 0;
 }
 
 button {
-  width: 95%;
-  background: #2563eb;
+  background: var(--primary);
   color: white;
-  padding: 10px;
-  margin-top: 10px;
   border: none;
   border-radius: 6px;
-  font-weight: bold;
+  padding: 8px 16px;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 button:hover {
-  background: #1d4ed8;
+  background: var(--primary-dark);
   transform: translateY(-1px);
 }
 
-a {
-  color: #2563eb;
-  text-decoration: none;
+.clear-btn {
+  background: var(--danger);
 }
 
-a:hover {
-  text-decoration: underline;
+.clear-btn:hover {
+  background: var(--danger-dark);
 }
 
-.message {
-  margin-top: 10px;
-  font-size: 14px;
+/* 🛍️ Layout Containers */
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
 }
 
-/* 🌟 PRODUCTS PAGE */
-.topbar {
+.products, .cart {
+  margin-top: 30px;
+}
+
+.flex {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  background: #2563eb;
-  color: white;
-  padding: 12px 20px;
-  font-size: 18px;
+  gap: 15px;
 }
 
-.logout-btn {
-  background: #ef4444;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 14px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.logout-btn:hover {
-  background: #b91c1c;
-}
-
-.shop-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 25px;
-  padding: 25px;
-  flex-wrap: wrap;
-}
-
-/* 🧱 Product Grid */
-.products {
-  flex: 3;
-  min-width: 60%;
-}
-
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 20px;
-}
-
-.product-card {
+.product, .cart-item {
   background: white;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
   padding: 15px;
-  text-align: center;
-  transition: transform 0.2s ease;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.product-card:hover {
-  transform: translateY(-3px);
+.product:hover, .cart-item:hover {
+  transform: scale(1.01);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
 }
 
-.product-card img {
-  width: 100%;
-  height: 160px;
+.product img, .cart-item img {
+  width: 90px;
+  height: 90px;
   object-fit: cover;
   border-radius: 10px;
 }
 
-.product-card h3 {
-  margin: 12px 0 4px;
-  font-size: 16px;
-  color: #1e293b;
+.product-info {
+  flex: 1;
 }
 
-.product-card p {
-  color: #475569;
-  margin-bottom: 8px;
+.product-info h3 {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
 }
 
-/* 🛒 Cart Sidebar */
+.product-info p {
+  color: #374151;
+  font-weight: 500;
+}
+
+/* 🛒 Cart Section */
 .cart {
-  flex: 1.2;
-  min-width: 300px;
-  background: white;
-  border-radius: 12px;
+  background: #fff;
   padding: 20px;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  border: 1px solid var(--border);
 }
 
 .cart h2 {
-  margin-top: 0;
-  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
 }
 
-.clear-btn {
-  background: #dc2626;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-weight: bold;
-  cursor: pointer;
+.cart-empty {
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* 💬 Messages */
+#message {
+  text-align: center;
+  font-weight: 600;
+  margin: 15px 0;
+}
+
+.success {
+  color: green;
+}
+
+.error {
+  color: red;
+}
+
+/* 📱 Responsive */
+@media (max-width: 768px) {
+  .product, .cart-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  .product img, .cart-item img {
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+  }
+}
+
+
+
+/* ==== Orders ==== */
+.orders, .cart, .products {
+  margin: 20px;
+}
+
+.order {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.order h3 {
+  color: #2563eb;
   margin-bottom: 10px;
 }
 
-.clear-btn:hover {
-  background: #b91c1c;
-}
-
-.cart-item {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 10px 0;
-}
-
-.cart-item img {
-  width: 70px;
-  height: 70px;
-  object-fit: cover;
+.checkout-btn {
+  background-color: #10b981;
+  color: white;
+  padding: 8px 14px;
+  border: none;
   border-radius: 6px;
+  cursor: pointer;
 }
 
-.cart-item h4 {
-  margin: 0;
-  color: #1e293b;
-}
-
-.cart-item p {
-  color: #475569;
-  margin: 3px 0;
-}
-
-.cart-item button {
-  background: #ef4444;
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 13px;
-}
-
-.cart-item button:hover {
-  background: #b91c1c;
-}
-
-/* 📱 Responsive Design */
-@media (max-width: 900px) {
-  .shop-container {
-    flex-direction: column;
-    padding: 15px;
-  }
-  .cart {
-    width: 100%;
-    margin-top: 20px;
-  }
-}
-
-@media (max-width: 480px) {
-  .auth-container {
-    width: 90%;
-    padding: 20px;
-  }
-
-  .topbar {
-    flex-direction: column;
-    text-align: center;
-    gap: 8px;
-  }
-
-  .product-card img {
-    height: 130px;
-  }
+.checkout-btn:hover {
+  background-color: #059669;
 }
 

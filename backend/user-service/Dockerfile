@@ -1,8 +1,8 @@
 FROM node:20-alpine
 WORKDIR /app
 COPY package.json ./
-RUN npm install && npm install cors && npm install sqlite3 && npm install sqlite
+RUN npm install 
 COPY . .
-EXPOSE 8081
-CMD ["node", "src/index.js"]
+EXPOSE 8080
+CMD ["npm", "start"]
 

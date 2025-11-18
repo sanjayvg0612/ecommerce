@@ -3,89 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🛍️ CloudShop | Login</title>
+  <title>🛍️ CloudShop | Login / Register</title>
   <link rel="stylesheet" href="./css/style.css" />
+  <script type="module" src="./config.js"></script>
 </head>
-
 <body>
   <div class="auth-container">
     <div class="brand">
       <h1>🛍️ CloudShop</h1>
-      <p>Your one-stop shop for everything!</p>
+      <p>Your all-in-one shopping app</p>
     </div>
 
-    <!-- Login Form -->
-    <div id="login-section" class="form-section active">
-      <h2>🔐 Login</h2>
-      <input type="text" id="login-username" placeholder="Username" required />
-      <input type="password" id="login-password" placeholder="Password" required />
-      <button onclick="loginUser()">Login</button>
-      <p>Don't have an account? <a href="#" onclick="toggleForm('register')">Register here</a></p>
-      <p id="login-message" class="message"></p>
+    <div id="loginForm" class="form-section active">
+      <h2>Login</h2>
+      <input type="text" id="loginUsername" placeholder="Username" />
+      <input type="password" id="loginPassword" placeholder="Password" />
+      <button id="loginBtn">Login</button>
+      <p class="message">Don't have an account? <a href="#" id="switchToRegister">Register</a></p>
     </div>
 
-    <!-- Register Form -->
-    <div id="register-section" class="form-section">
-      <h2>🧾 Register</h2>
-      <input type="text" id="reg-username" placeholder="Choose Username" required />
-      <input type="password" id="reg-password" placeholder="Choose Password" required />
-      <button onclick="registerUser()">Register</button>
-      <p>Already have an account? <a href="#" onclick="toggleForm('login')">Login here</a></p>
-      <p id="register-message" class="message"></p>
+    <div id="registerForm" class="form-section">
+      <h2>Register</h2>
+      <input type="text" id="registerUsername" placeholder="Choose Username" />
+      <input type="password" id="registerPassword" placeholder="Choose Password" />
+      <button id="registerBtn">Register</button>
+      <p class="message">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
     </div>
   </div>
 
-  <script>
-    const USER_API = "http://65.0.129.19:8082/api/users";
+  <script type="module">
+    import { API_URL } from './config.js';
 
-    // Toggle forms
-    function toggleForm(form) {
-      document.getElementById("login-section").classList.toggle("active", form === "login");
-      document.getElementById("register-section").classList.toggle("active", form === "register");
-    }
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
 
-    async function registerUser() {
-      const username = document.getElementById("reg-username").value.trim();
-      const password = document.getElementById("reg-password").value.trim();
-      const msg = document.getElementById("register-message");
-      msg.textContent = "";
+    document.getElementById("switchToRegister").onclick = () => {
+      loginForm.classList.remove("active");
+      registerForm.classList.add("active");
+    };
 
-      const res = await fetch(`${USER_API}/register`, {
+    document.getElementById("switchToLogin").onclick = () => {
+      registerForm.classList.remove("active");
+      loginForm.classList.add("active");
+    };
+
+    document.getElementById("registerBtn").onclick = async () => {
+      const username = document.getElementById("registerUsername").value;
+      const password = document.getElementById("registerPassword").value;
+
+      const res = await fetch(`${API_URL}/users/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      alert(data.message || "Registered!");
+      if (res.ok) {
+        registerForm.classList.remove("active");
+        loginForm.classList.add("active");
+      }
+    };
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const username = document.getElementById("loginUsername").value;
+      const password = document.getElementById("loginPassword").value;
+
+      const res = await fetch(`${API_URL}/users/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
       });
 
       const data = await res.json();
-      msg.textContent = data.message;
-      msg.style.color = res.ok ? "green" : "red";
-
       if (res.ok) {
-        setTimeout(() => toggleForm('login'), 1500);
+        localStorage.setItem("username", username);
+        alert("✅ Login successful!");
+        window.location.href = "products.html";
+      } else {
+        alert(data.message || "❌ Login failed");
       }
-    }
-
-    async function loginUser() {
-      const username = document.getElementById("login-username").value.trim();
-      const password = document.getElementById("login-password").value.trim();
-      const msg = document.getElementById("login-message");
-      msg.textContent = "";
-
-      const res = await fetch(`${USER_API}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-
-      const data = await res.json();
-      msg.textContent = data.message;
-      msg.style.color = res.ok ? "green" : "red";
-
-      if (res.ok) {
-        localStorage.setItem("token", data.token);
-        setTimeout(() => window.location.href = "products.html", 1200);
-      }
-    }
+    };
   </script>
 </body>
 </html>

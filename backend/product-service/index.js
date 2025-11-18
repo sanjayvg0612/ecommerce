@@ -2,56 +2,97 @@ import express from "express";
 import cors from "cors";
 
 const app = express();
-app.use(cors());
-app.use(express.json());
-
 const PORT = process.env.PORT || 8080;
 
-// 🧩 Fake Products
+app.use(express.json());
+app.use(cors());
+
+// 🛍️ Product list — with permanent image URLs
 let products = [
-  { id: 1, name: "Wireless Headphones", price: 99, image_url: "https://via.placeholder.com/200" },
-  { id: 2, name: "Smart Watch", price: 199, image_url: "https://via.placeholder.com/200" },
-  { id: 3, name: "Gaming Mouse", price: 49, image_url: "https://via.placeholder.com/200" },
+  {
+    id: 1,
+    name: "Wireless Headphones",
+    price: 99,
+    image_url: "https://cdn.pixabay.com/photo/2016/11/19/14/00/headphones-1839780_1280.jpg",
+  },
+  {
+    id: 2,
+    name: "Smart Watch",
+    price: 199,
+    image_url: "https://cdn.pixabay.com/photo/2016/11/29/09/32/smart-watch-1869928_1280.jpg",
+  },
+  {
+    id: 3,
+    name: "Gaming Mouse",
+    price: 49,
+    image_url: "https://cdn.pixabay.com/photo/2016/08/12/22/28/mouse-1586552_1280.jpg",
+  },
+  {
+    id: 4,
+    name: "Mechanical Keyboard",
+    price: 129,
+    image_url: "https://cdn.pixabay.com/photo/2017/01/22/19/20/keyboard-1992280_1280.jpg",
+  },
+  {
+    id: 5,
+    name: "4K Monitor",
+    price: 329,
+    image_url: "https://cdn.pixabay.com/photo/2017/08/06/00/44/computer-2580786_1280.jpg",
+  },
+  {
+    id: 6,
+    name: "Bluetooth Speaker",
+    price: 79,
+    image_url: "https://cdn.pixabay.com/photo/2016/11/29/06/15/speaker-1868612_1280.jpg",
+  },
 ];
 
-// 🧩 Cart
+// 🛒 Cart memory
 let cart = [];
 
-// Products endpoint
-app.get("/api/products", (req, res) => {
+// === Routes ===
+
+// Health check
+app.get("/", (req, res) => {
+  res.json({ message: "✅ Product Service is running" });
+});
+
+// Get all products
+app.get("/products", (req, res) => {
   res.json(products);
 });
 
-// Add to cart
-app.post("/api/cart", (req, res) => {
-  const { id } = req.body;
-  const product = products.find(p => p.id === id);
-  if (product) {
-    cart.push(product);
-    res.json({ message: "✅ Added to cart", cart });
-  } else {
-    res.status(404).json({ message: "Product not found" });
-  }
-});
-
 // Get cart
-app.get("/api/cart", (req, res) => {
+app.get("/cart", (req, res) => {
   res.json(cart);
 });
 
-// Remove from cart
-app.delete("/api/cart/:id", (req, res) => {
+// Add to cart
+app.post("/cart", (req, res) => {
+  const { id, name, price, image_url } = req.body;
+  if (!id || !name || !price || !image_url) {
+    console.warn("❌ Missing fields in request:", req.body);
+    return res.status(400).json({ message: "Missing fields" });
+  }
+
+  cart.push({ id, name, price, image_url });
+  res.json({ message: "✅ Added to cart", cart });
+});
+
+// Remove item from cart
+app.delete("/cart/:id", (req, res) => {
   const id = parseInt(req.params.id);
-  cart = cart.filter(p => p.id !== id);
+  cart = cart.filter((item) => item.id !== id);
   res.json({ message: "🗑️ Item removed", cart });
 });
 
 // Clear cart
-app.delete("/api/cart", (req, res) => {
+app.delete("/cart", (req, res) => {
   cart = [];
-  res.json({ message: "🧹 Cart cleared", cart });
+  res.json({ message: "🧹 Cart cleared" });
 });
 
+// Start server
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`🚀 Product Service running on port ${PORT}`);
 });
